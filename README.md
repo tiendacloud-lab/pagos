@@ -1,6 +1,6 @@
-# NOMBRE-DEL-SERVICIO
+# pagos
 
-Una frase: qué hace este servicio de TiendaCloud y quién lo usa.
+Cobra los pedidos de TiendaCloud. Lo usa la API de la tienda.
 
 ## Probar
 
