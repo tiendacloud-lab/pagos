@@ -1,0 +1,7 @@
+{
+  "name": "nombre-del-servicio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Servicio de TiendaCloud",
+  "scripts": { "test": "node --test" }
+}
