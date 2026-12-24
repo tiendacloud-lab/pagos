@@ -1,7 +1,7 @@
 {
-  "name": "nombre-del-servicio",
+  "name": "pagos",
   "version": "0.1.0",
   "private": true,
-  "description": "Servicio de TiendaCloud",
+  "description": "Cobros y devoluciones de TiendaCloud",
   "scripts": { "test": "node --test" }
 }
