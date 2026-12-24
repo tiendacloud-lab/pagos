@@ -2,6 +2,8 @@
 
 Cobra los pedidos de TiendaCloud. Lo usa la API de la tienda.
 
+Funciones: `cobrar` y `devolver`.
+
 ## Probar
 
 Necesitas Node.js 22 o superior.
