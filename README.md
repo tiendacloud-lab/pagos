@@ -4,6 +4,10 @@ Cobra los pedidos de TiendaCloud. Lo usa la API de la tienda.
 
 Funciones: `cobrar` y `devolver`.
 
+## Devoluciones
+
+Se devuelve parte o todo lo cobrado, nunca más. El cliente recibe su dinero en menos de 24 horas.
+
 ## Probar
 
 Necesitas Node.js 22 o superior.
