@@ -1,0 +1,5 @@
+# Quién revisa cada parte de pagos. Gana la ÚLTIMA línea que coincide.
+*            @tiendacloud-lab/plataforma
+/api/        @tiendacloud-lab/backend
+/pruebas/    @tiendacloud-lab/calidad
+/docs/       tiendacloud-lab/backend
