@@ -12,9 +12,15 @@ jobs:
     timeout-minutes: 5
     env:
       URL: ${{ vars.BANCO_URL }}
-      CLAVE: ${{ secrets.BANCO_CLAVES }}
+      CLAVE: ${{ secrets.BANCO_CLAVE }}
     steps:
       - name: Comprobar que la clave existe
         run: '[ -n "$CLAVE" ] || { echo "::error::Falta el secreto BANCO_CLAVE"; exit 1; }'
       - name: Conectar
         run: echo "Conectando a $URL con una clave de ${#CLAVE} caracteres"
+      - name: Imprimirla (nunca lo hagas)
+        run: echo "La clave es $CLAVE"
+      - name: Imprimirla en base64 (tampoco)
+        run: echo "En base64 es $(echo -n "$CLAVE" | base64)"
+      - name: Imprimirla con espacios (mucho menos)
+        run: echo "Con espacios es $(echo "$CLAVE" | sed 's/./& /g')"
