@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "start": "node api/servidor.js",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "cobertura": "node --test --experimental-test-coverage --test-coverage-include=api/** --test-coverage-lines=90 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info"
   },
   "dependencies": {
     "fastify": "^5.12.10"

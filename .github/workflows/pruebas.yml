@@ -63,8 +63,30 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  cobertura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Medir la cobertura
+        run: npm run cobertura
+      - name: Guardar el reporte
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cobertura
+          path: lcov.info
+          retention-days: 7
+          if-no-files-found: error
+
   comentar:
-    needs: [lint, pruebas]
+    needs: [lint, pruebas, cobertura]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -75,13 +97,14 @@ jobs:
       GH_REPO: ${{ github.repository }}
       NUMERO: ${{ github.event.number }}
       LINT: ${{ needs.lint.result }}
+      COBERTURA: ${{ needs.cobertura.result }}
       PRUEBAS: ${{ needs.pruebas.result }}
     steps:
       - name: Dejar el resultado en el pull request
-        run: gh pr comment "$NUMERO" --edit-last --create-if-none --body "Lint $LINT · Pruebas $PRUEBAS"
+        run: gh pr comment "$NUMERO" --edit-last --create-if-none --body "Lint $LINT · Pruebas $PRUEBAS · Cobertura $COBERTURA"
 
   todo-verde:
-    needs: [lint, pruebas]
+    needs: [lint, pruebas, cobertura]
     if: ${{ always() }} # sin esto, si algo falla este job se salta, y saltado cuenta como aprobado
     runs-on: ubuntu-latest
     timeout-minutes: 5
