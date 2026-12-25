@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # agrega pipefail: si falla cualquier parte de la tubería, falla el paso
+
 jobs:
   pruebas:
     runs-on: ubuntu-latest
