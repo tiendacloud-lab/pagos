@@ -30,19 +30,23 @@ jobs:
         run: git ls-files '*.js' | xargs -n 1 node --check
 
   pruebas:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       - name: Correr las pruebas
         run: npm test | tee resultado.txt
       - name: Escribir el resumen
         if: ${{ !cancelled() }}
         run: |
-          echo "### Pruebas de pagos" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Pruebas con Node ${{ matrix.node }}" >> "$GITHUB_STEP_SUMMARY"
           grep -oE '(tests|pass|fail) [0-9]+$' resultado.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
 
   comentar:
