@@ -6,12 +6,11 @@ function cuotas(monto, cantidad) {
   if (cantidad > 12) {
     throw new Error("no se aceptan más de 12 cuotas");
   }
-  const cuota = Math.floor((monto / cantidad) * 100) / 100;
-  const lista = [];
-  for (let i = 0; i < cantidad; i++) {
-    lista.push(cuota);
-  }
-  return lista;
+  // Se calcula en centavos: lo que sobra se reparte, de a un centavo, en las primeras cuotas.
+  const centavos = Math.round(monto * 100);
+  const base = Math.floor(centavos / cantidad);
+  const sobra = centavos % cantidad;
+  return Array.from({ length: cantidad }, (_, i) => (base + (i < sobra ? 1 : 0)) / 100);
 }
 
 module.exports = { cuotas };
