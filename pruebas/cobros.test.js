@@ -7,3 +7,4 @@ test("rechaza montos menores o iguales a cero", () => {
   assert.throws(() => cobrar(0));
   assert.throws(() => cobrar(-5));
 });
+test("rechaza montos de más de 5000", () => assert.throws(() => cobrar(5001)));
