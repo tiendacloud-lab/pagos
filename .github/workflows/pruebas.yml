@@ -65,3 +65,10 @@ jobs:
     steps:
       - name: Dejar el resultado en el pull request
         run: gh pr comment "$NUMERO" --edit-last --create-if-none --body "Sintaxis $SINTAXIS · Pruebas $PRUEBAS"
+
+  todo-verde:
+    needs: [sintaxis, pruebas]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "Todo en verde"
