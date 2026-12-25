@@ -18,4 +18,4 @@ jobs:
         with:
           node-version: 24
       - name: Correr las pruebas
-        run: npm test
+        run: npm test | tee resultado.txt
