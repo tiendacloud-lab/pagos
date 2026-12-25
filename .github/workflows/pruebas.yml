@@ -4,15 +4,31 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
     shell: bash # agrega pipefail: si falla cualquier parte de la tubería, falla el paso
 
 jobs:
+  sintaxis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Revisar cada archivo
+        run: git ls-files '*.js' | xargs -n 1 node --check
+
   pruebas:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -23,3 +39,25 @@ jobs:
           node-version: 24
       - name: Correr las pruebas
         run: npm test | tee resultado.txt
+      - name: Escribir el resumen
+        if: ${{ !cancelled() }}
+        run: |
+          echo "### Pruebas de pagos" >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^# (tests|pass|fail) ' resultado.txt | sed 's/^# /- /' >> "$GITHUB_STEP_SUMMARY"
+
+  comentar:
+    needs: [sintaxis, pruebas]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMERO: ${{ github.event.number }}
+      SINTAXIS: ${{ needs.sintaxis.result }}
+      PRUEBAS: ${{ needs.pruebas.result }}
+    steps:
+      - name: Dejar el resultado en el pull request
+        run: gh pr comment "$NUMERO" --edit-last --create-if-none --body "Sintaxis $SINTAXIS · Pruebas $PRUEBAS"
