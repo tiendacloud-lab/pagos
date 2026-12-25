@@ -5,9 +5,15 @@
   "description": "Cobros y devoluciones de TiendaCloud",
   "scripts": {
     "test": "node --test",
-    "start": "node api/servidor.js"
+    "start": "node api/servidor.js",
+    "lint": "eslint ."
   },
   "dependencies": {
     "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }
