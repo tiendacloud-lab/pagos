@@ -43,7 +43,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           echo "### Pruebas de pagos" >> "$GITHUB_STEP_SUMMARY"
-          grep -E '^# (tests|pass|fail) ' resultado.txt | sed 's/^# /- /' >> "$GITHUB_STEP_SUMMARY"
+          grep -oE '(tests|pass|fail) [0-9]+$' resultado.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
 
   comentar:
     needs: [sintaxis, pruebas]
