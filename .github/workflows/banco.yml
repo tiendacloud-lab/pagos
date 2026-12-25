@@ -1,0 +1,18 @@
+name: Clave del banco
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: ${{ vars.BANCO_URL }}
+      CLAVE: ${{ secrets.BANCO_CLAVES }}
+    steps:
+      - name: Conectar
+        run: echo "Conectando a $URL con una clave de ${#CLAVE} caracteres"
