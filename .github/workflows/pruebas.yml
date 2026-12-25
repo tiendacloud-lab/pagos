@@ -18,17 +18,6 @@ defaults:
     shell: bash # agrega pipefail: si falla cualquier parte de la tubería, falla el paso
 
 jobs:
-  sintaxis:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - name: Revisar cada archivo
-        run: git ls-files '*.js' | xargs -n 1 node --check
-
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -75,7 +64,7 @@ jobs:
           if-no-files-found: error
 
   comentar:
-    needs: [sintaxis, pruebas]
+    needs: [lint, pruebas]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -85,14 +74,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       NUMERO: ${{ github.event.number }}
-      SINTAXIS: ${{ needs.sintaxis.result }}
+      LINT: ${{ needs.lint.result }}
       PRUEBAS: ${{ needs.pruebas.result }}
     steps:
       - name: Dejar el resultado en el pull request
-        run: gh pr comment "$NUMERO" --edit-last --create-if-none --body "Sintaxis $SINTAXIS · Pruebas $PRUEBAS"
+        run: gh pr comment "$NUMERO" --edit-last --create-if-none --body "Lint $LINT · Pruebas $PRUEBAS"
 
   todo-verde:
-    needs: [sintaxis, pruebas]
+    needs: [lint, pruebas]
     if: ${{ always() }} # sin esto, si algo falla este job se salta, y saltado cuenta como aprobado
     runs-on: ubuntu-latest
     timeout-minutes: 5
