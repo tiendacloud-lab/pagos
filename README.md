@@ -23,3 +23,7 @@ Necesitas Node.js 22 o superior.
 - [ ] Cambia el título y la frase de este README.
 - [ ] Cambia `name` y `description` en `package.json`.
 - [ ] Da acceso al equipo: la plantilla no copia permisos.
+
+## Límites
+
+Un cobro no puede pasar de 5000 dólares.
