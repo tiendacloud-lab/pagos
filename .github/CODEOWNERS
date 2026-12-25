@@ -1,0 +1,8 @@
+# Quién revisa cada parte de pagos. Gana la ÚLTIMA línea que coincide.
+*            @tiendacloud-lab/plataforma
+/api/        @tiendacloud-lab/backend
+/pruebas/    @tiendacloud-lab/qa
+/docs/       @tiendacloud-lab/backend
+
+# Las reglas también tienen dueño: sin esta línea, cualquiera podría cambiarlas.
+/.github/    @tiendacloud-lab/plataforma
