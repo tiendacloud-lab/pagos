@@ -14,5 +14,7 @@ jobs:
       URL: ${{ vars.BANCO_URL }}
       CLAVE: ${{ secrets.BANCO_CLAVES }}
     steps:
+      - name: Comprobar que la clave existe
+        run: '[ -n "$CLAVE" ] || { echo "::error::Falta el secreto BANCO_CLAVE"; exit 1; }'
       - name: Conectar
         run: echo "Conectando a $URL con una clave de ${#CLAVE} caracteres"
