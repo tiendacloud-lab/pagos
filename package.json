@@ -3,5 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "description": "Cobros y devoluciones de TiendaCloud",
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "start": "node api/servidor.js"
+  },
+  "dependencies": {
+    "fastify": "^5.12.10"
+  }
 }
