@@ -10,7 +10,8 @@
     "cobertura": "node --test --experimental-test-coverage --test-coverage-include=api/** --test-coverage-lines=90 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info"
   },
   "dependencies": {
-    "fastify": "^5.12.10"
+    "fastify": "^5.12.10",
+    "lodash": "4.17.20"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
