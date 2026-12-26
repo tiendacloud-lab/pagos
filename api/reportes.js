@@ -18,15 +18,20 @@ function resumir(cobros) {
   return resumen;
 }
 
+function nivelDelDia(total) {
+  if (total > 5000) return "alto";
+  if (total > 1000) return "normal";
+  return "bajo";
+}
+
 // Texto corto para el correo de cierre.
 function describir(resumen) {
-  const nivel = resumen.total > 5000 ? "alto" : resumen.total > 1000 ? "normal" : "bajo";
   const lineas = [];
   lineas.push(`Cobros correctos: ${resumen.correctos}`);
   lineas.push(`Rechazados: ${resumen.rechazados}`);
   lineas.push(`Total: $${resumen.total.toFixed(2)}`);
   lineas.push(`Promedio: $${resumen.promedio.toFixed(2)}`);
-  lineas.push(`Día ${nivel}`);
+  lineas.push(`Día ${nivelDelDia(resumen.total)}`);
   return lineas.join("\n");
 }
 
