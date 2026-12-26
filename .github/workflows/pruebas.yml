@@ -85,8 +85,25 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  sonar:
+    needs: [cobertura]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # toda la historia: así sabe qué líneas son nuevas
+      - name: Traer el reporte de cobertura
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cobertura
+      - name: Analizar con SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
   comentar:
-    needs: [lint, pruebas, cobertura]
+    needs: [lint, pruebas, cobertura, sonar]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -98,13 +115,14 @@ jobs:
       NUMERO: ${{ github.event.number }}
       LINT: ${{ needs.lint.result }}
       COBERTURA: ${{ needs.cobertura.result }}
+      SONAR: ${{ needs.sonar.result }}
       PRUEBAS: ${{ needs.pruebas.result }}
     steps:
       - name: Dejar el resultado en el pull request
-        run: gh pr comment "$NUMERO" --edit-last --create-if-none --body "Lint $LINT · Pruebas $PRUEBAS · Cobertura $COBERTURA"
+        run: gh pr comment "$NUMERO" --edit-last --create-if-none --body "Lint $LINT · Pruebas $PRUEBAS · Cobertura $COBERTURA · Sonar $SONAR"
 
   todo-verde:
-    needs: [lint, pruebas, cobertura]
+    needs: [lint, pruebas, cobertura, sonar]
     if: ${{ always() }} # sin esto, si algo falla este job se salta, y saltado cuenta como aprobado
     runs-on: ubuntu-latest
     timeout-minutes: 5
