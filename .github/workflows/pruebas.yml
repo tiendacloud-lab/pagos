@@ -93,6 +93,8 @@ jobs:
 
   sonar:
     needs: [cobertura]
+    # Dependabot no recibe los secretos de Actions: en sus pull requests este job se salta.
+    if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -136,7 +138,12 @@ jobs:
     steps:
       - name: Revisar que todos terminaron bien
         env:
-          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+          SIEMPRE: ${{ needs.lint.result }} ${{ needs.pruebas.result }} ${{ needs.cobertura.result }}
+          SONAR: ${{ needs.sonar.result }}
+          AUTOR: ${{ github.event.pull_request.user.login }}
         run: |
-          echo "Resultados: $RESULTADOS"
-          for r in $RESULTADOS; do [ "$r" = "success" ] || exit 1; done
+          echo "Siempre: $SIEMPRE · Sonar: $SONAR · Autor: $AUTOR"
+          for r in $SIEMPRE; do [ "$r" = "success" ] || exit 1; done
+          # Sonar solo se puede saltar si el pull request es de Dependabot
+          if [ "$AUTOR" = "dependabot[bot]" ] && [ "$SONAR" = "skipped" ]; then exit 0; fi
+          [ "$SONAR" = "success" ]
