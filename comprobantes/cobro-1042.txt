@@ -1,0 +1,3 @@
+Cobro 1042
+Monto: $25.50
+Estado: aprobado
