@@ -5,7 +5,8 @@ const { crear } = require("../api/servidor");
 test("GET /salud responde ok", async () => {
   const r = await crear().inject({ method: "GET", url: "/salud" });
   assert.equal(r.statusCode, 200);
-  assert.deepEqual(r.json(), { servicio: "pagos", estado: "ok" });
+  assert.equal(r.json().estado, "ok");
+  assert.match(r.json().version, /^\d+\.\d+\.\d+/);
 });
 
 test("POST /cobros rechaza un monto negativo con 400", async () => {
