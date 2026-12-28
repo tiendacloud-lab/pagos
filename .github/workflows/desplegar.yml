@@ -1,0 +1,45 @@
+name: Desplegar
+run-name: Desplegar ${{ inputs.version }} en ${{ inputs.entorno }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versión publicada, sin la v (por ejemplo 0.3.1)
+        required: true
+        type: string
+      entorno:
+        description: Dónde
+        required: true
+        type: choice
+        options: [pruebas, produccion]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.entorno }} # aquí entran las reglas, los secretos y las variables de ese entorno
+    env:
+      VERSION: ${{ inputs.version }}
+      ENTORNO: ${{ inputs.entorno }}
+    steps:
+      - name: Arrancar la imagen
+        env:
+          BANCO_CLAVE: ${{ secrets.BANCO_CLAVE }}
+          BANCO_URL: ${{ vars.BANCO_URL }}
+        run: |
+          echo "Banco: $BANCO_URL · clave de ${#BANCO_CLAVE} letras"
+          docker run -d --name pagos -p 3000:3000 -e BANCO_URL -e BANCO_CLAVE "ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"
+      - name: Comprobar que responde la versión pedida
+        run: |
+          for i in $(seq 1 15); do curl -fsS localhost:3000/salud > salud.json && break; sleep 1; done
+          cat salud.json
+          [ "$(jq -r .version salud.json)" = "$VERSION" ]
+          echo "**$ENTORNO** corre la versión **$VERSION**" >> "$GITHUB_STEP_SUMMARY"
