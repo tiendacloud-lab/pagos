@@ -26,3 +26,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"] # la versión de Node.js la decide el equipo
