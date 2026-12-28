@@ -27,8 +27,30 @@ jobs:
         with:
           fail-on-severity: high
 
+  claves: # ¿algún commit del pull request lleva una clave?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      VERSION: 8.30.1
+      SUMA: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # hace falta la historia: la clave puede estar en un commit viejo
+      - name: Instalar Gitleaks comprobando su suma
+        run: |
+          curl -fsSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SUMA  gitleaks.tar.gz" | sha256sum --check
+          tar xzf gitleaks.tar.gz gitleaks
+      - name: Revisar los commits de este pull request
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          CABEZA: ${{ github.event.pull_request.head.sha }}
+        run: ./gitleaks git --log-opts="$BASE..$CABEZA" --redact --no-banner --verbose
+
   seguridad-verde:
-    needs: [dependencias]
+    needs: [dependencias, claves]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
