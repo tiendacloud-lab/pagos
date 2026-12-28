@@ -1,0 +1,13 @@
+# Cómo se agrupan los pull requests en las notas de cada versión. Gana la primera categoría que coincide.
+changelog:
+  categories:
+    - title: Cambios que rompen
+      labels: [breaking]
+    - title: Funciones nuevas
+      labels: [enhancement]
+    - title: Arreglos
+      labels: [bug]
+    - title: Dependencias
+      labels: [dependencies]
+    - title: Otros cambios
+      labels: ["*"]
