@@ -1,5 +1,5 @@
 name: Desplegar
-run-name: Desplegar ${{ inputs.version }} en ${{ inputs.entorno }}
+run-name: Desplegar ${{ inputs.version }}
 
 on:
   workflow_dispatch:
@@ -8,11 +8,6 @@ on:
         description: Versión publicada, sin la v (por ejemplo 0.3.1)
         required: true
         type: string
-      entorno:
-        description: Dónde
-        required: true
-        type: choice
-        options: [pruebas, produccion]
 
 permissions:
   contents: read
@@ -22,24 +17,62 @@ defaults:
     shell: bash
 
 jobs:
-  desplegar:
+  revisar: # ¿existe y la construyó nuestro workflow?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      attestations: read
+    outputs:
+      imagen: ${{ steps.digest.outputs.imagen }}
+    steps:
+      - name: Convertir la versión en un digest
+        id: digest
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          nombre="ghcr.io/${GITHUB_REPOSITORY,,}"
+          digest="$(docker buildx imagetools inspect "$nombre:$VERSION" --format '{{.Manifest.Digest}}')"
+          echo "$nombre:$VERSION es $digest"
+          echo "imagen=$nombre@$digest" >> "$GITHUB_OUTPUT"
+      - name: Comprobar la firma
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGEN: ${{ steps.digest.outputs.imagen }}
+        run: gh attestation verify "oci://$IMAGEN" -R "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/publicar.yml"
+
+  pruebas:
+    needs: [revisar]
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: ${{ inputs.entorno }} # aquí entran las reglas, los secretos y las variables de ese entorno
-    env:
-      VERSION: ${{ inputs.version }}
-      ENTORNO: ${{ inputs.entorno }}
+    environment: pruebas
+    concurrency:
+      group: desplegar-pruebas
     steps:
-      - name: Arrancar la imagen
+      - uses: $/.github/actions/arrancar # $/ es este mismo repositorio, en este mismo commit
         env:
           BANCO_CLAVE: ${{ secrets.BANCO_CLAVE }}
           BANCO_URL: ${{ vars.BANCO_URL }}
-        run: |
-          echo "Banco: $BANCO_URL · clave de ${#BANCO_CLAVE} letras"
-          docker run -d --name pagos -p 3000:3000 -e BANCO_URL -e BANCO_CLAVE "ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"
-      - name: Comprobar que responde la versión pedida
-        run: |
-          for i in $(seq 1 15); do curl -fsS localhost:3000/salud > salud.json && break; sleep 1; done
-          cat salud.json
-          [ "$(jq -r .version salud.json)" = "$VERSION" ]
-          echo "**$ENTORNO** corre la versión **$VERSION**" >> "$GITHUB_STEP_SUMMARY"
+        with:
+          imagen: ${{ needs.revisar.outputs.imagen }}
+          version: ${{ inputs.version }}
+
+  produccion: # la misma imagen, después de pruebas y con aprobación
+    needs: [revisar, pruebas]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: produccion
+    concurrency:
+      group: desplegar-produccion # uno a la vez: el segundo espera
+    steps:
+      - uses: $/.github/actions/arrancar
+        env:
+          BANCO_CLAVE: ${{ secrets.BANCO_CLAVE }}
+          BANCO_URL: ${{ vars.BANCO_URL }}
+        with:
+          imagen: ${{ needs.revisar.outputs.imagen }}
+          version: ${{ inputs.version }}
+      - name: Anotar qué quedó en producción
+        env:
+          VERSION: ${{ inputs.version }}
+        run: echo "**produccion** corre la versión **$VERSION**" >> "$GITHUB_STEP_SUMMARY"
