@@ -1,0 +1,49 @@
+name: AWS
+run-name: AWS desde ${{ inputs.entorno }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      entorno:
+        description: Entorno desde el que se pide el acceso
+        required: true
+        type: choice
+        options: [pruebas, produccion]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  identidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: ${{ inputs.entorno }}
+    permissions:
+      contents: read
+      id-token: write # permite pedirle a GitHub una credencial de este job
+    steps:
+      - name: Ver qué dice GitHub de este job
+        run: |
+          # Se muestran solo los datos. La credencial completa nunca se imprime.
+          curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" \
+            | jq '.value | split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson | {sub, aud, environment, ref}'
+      - name: Cambiarla por un acceso temporal de AWS
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROL }}
+          role-session-name: pagos-${{ github.run_id }}
+          role-duration-seconds: 900
+          aws-region: us-east-1
+          mask-aws-account-id: true
+          retry-max-attempts: 2
+      - name: ¿Quién soy en AWS?
+        run: aws sts get-caller-identity --query Arn --output text
+      - name: ¿Qué puedo hacer?
+        run: |
+          if aws s3 ls 2> error.txt; then echo "Este rol puede más de lo que debería"; exit 1; fi
+          grep -oE 'AccessDenied|not authorized to perform: [A-Za-z0-9:]+' error.txt | sort -u
+          echo "Nada más: el rol no tiene permisos"
