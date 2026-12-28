@@ -1,0 +1,20 @@
+name: Título
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  titulo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Revisar el título
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Título: $TITULO"
+          echo "$TITULO" | grep -qE '^(feat|fix|docs|ci|chore)(\(.+\))?: '
