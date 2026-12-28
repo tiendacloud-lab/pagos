@@ -1,6 +1,7 @@
 const Fastify = require("fastify");
 const { salud } = require("./salud");
 const { cobrar } = require("./cobros");
+const { comprobante } = require("./comprobantes");
 
 // La API de pagos por HTTP. Crear y escuchar van separados para poder probarla sin abrir un puerto.
 function crear() {
@@ -11,6 +12,13 @@ function crear() {
       return cobrar(peticion.body?.monto);
     } catch (error) {
       return respuesta.code(400).send({ error: error.message });
+    }
+  });
+  app.get("/comprobantes/:archivo", async (peticion, respuesta) => {
+    try {
+      return await comprobante(peticion.params.archivo);
+    } catch {
+      return respuesta.code(404).send({ error: "no existe ese comprobante" });
     }
   });
   return app;
