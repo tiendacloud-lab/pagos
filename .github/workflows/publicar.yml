@@ -33,6 +33,11 @@ jobs:
     needs: [version]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # subir la imagen
+      id-token: write # firmar quién la construyó
+      attestations: write # guardar esa firma
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
