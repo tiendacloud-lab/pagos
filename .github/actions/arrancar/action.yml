@@ -1,0 +1,22 @@
+name: Arrancar pagos
+description: Arranca una imagen de pagos y comprueba que responde la versión pedida
+inputs:
+  imagen:
+    description: Imagen con su digest
+    required: true
+  version:
+    description: Versión que debe responder /salud
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Arrancar y comprobar
+      shell: bash
+      env:
+        IMAGEN: ${{ inputs.imagen }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        docker run -d --name pagos -p 3000:3000 -e BANCO_URL -e BANCO_CLAVE "$IMAGEN"
+        for i in $(seq 1 15); do curl -fsS localhost:3000/salud > salud.json && break; sleep 1; done
+        cat salud.json
+        [ "$(jq -r .version salud.json)" = "$VERSION" ]
