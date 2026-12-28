@@ -13,7 +13,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Revisar el título
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
         run: |
-          titulo="${{ github.event.pull_request.title }}"
-          echo "Título: $titulo"
-          echo "$titulo" | grep -qE '^(feat|fix|docs|ci|chore)(\(.+\))?: '
+          echo "Título: $TITULO"
+          echo "$TITULO" | grep -qE '^(feat|fix|docs|ci|chore)(\(.+\))?: '
