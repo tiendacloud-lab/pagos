@@ -59,8 +59,26 @@ jobs:
       - name: Revisar los workflows con zizmor
         run: pipx run zizmor==1.33.1 --offline --no-progress .
 
+  imagen: # ¿la imagen que vamos a publicar tiene fallos conocidos?
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Construir la imagen
+        run: docker build --quiet --tag pagos:revision .
+      - name: Revisar la imagen con Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: pagos:revision
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true # solo lo que ya tiene arreglo publicado
+          exit-code: 1
+
   seguridad-verde:
-    needs: [dependencias, claves, workflows]
+    needs: [dependencias, claves, workflows, imagen]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
